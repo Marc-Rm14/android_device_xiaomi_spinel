@@ -165,3 +165,4 @@ zsmalloc.ko
 zram.ko
 fp_power_ctrl.ko
 io_monitor.ko
+dynamic_readahead.ko

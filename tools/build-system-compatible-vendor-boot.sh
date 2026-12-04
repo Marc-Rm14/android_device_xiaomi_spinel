@@ -99,7 +99,7 @@ echo "==> Creating vendor_boot v4"
     --tags_offset 0x47c80000 \
     --dtb_offset 0x47c80000 \
     --dtb "${STOCK_DTB}" \
-    --vendor_cmdline "bootopt=64S3,32N2,64N2 bootconfig" \
+    --vendor_cmdline "bootopt=64S3,32N2,64N2 erofs.reserved_pages=64 bootconfig" \
     --vendor_bootconfig "${STOCK_BOOTCONFIG}" \
     --vendor_ramdisk "${PLATFORM_LZ4}" \
     --ramdisk_type RECOVERY \
