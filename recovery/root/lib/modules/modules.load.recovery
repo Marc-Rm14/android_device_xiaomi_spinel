@@ -167,4 +167,8 @@ zram.ko
 perf_helper.ko
 perfhelper.ko
 simtray.ko
+mi_unfairmem.ko
+scene_swappiness.ko
 io_monitor.ko
+rss_monitor.ko
+dynamic_readahead.ko

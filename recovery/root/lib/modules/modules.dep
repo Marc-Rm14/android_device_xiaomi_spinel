@@ -21,6 +21,7 @@
 /lib/modules/clk-mt6789.ko: /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
 /lib/modules/pinctrl-mtk-v2.ko:
 /lib/modules/lx_charger.ko: /lib/modules/pmic_lbat_service.ko /lib/modules/tcpc_nu6601.ko /lib/modules/miev.ko /lib/modules/mtk_disp_notify.ko /lib/modules/hardware_info.ko /lib/modules/stickcrypto.ko /lib/modules/lxchg_base.ko /lib/modules/musb_hdrc.ko /lib/modules/tcpc_class.ko /lib/modules/pd_dbg_info.ko /lib/modules/phy-generic.ko /lib/modules/aee_aed.ko
+/lib/modules/scene_swappiness.ko:
 /lib/modules/device-apc-mt6789.ko: /lib/modules/device-apc-common.ko /lib/modules/aee_aed.ko
 /lib/modules/mtk_iommu.ko: /lib/modules/iommu_debug.ko /lib/modules/mtk-smi-dbg.ko /lib/modules/emi.ko /lib/modules/emi-mpu.ko /lib/modules/mtk-smi.ko /lib/modules/mtk_iommu_util.ko /lib/modules/iommu_secure.ko /lib/modules/mrdump.ko /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
 /lib/modules/clk-mt6789-disp_dsc.ko: /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
@@ -43,6 +44,7 @@
 /lib/modules/mtk-mbox-mailbox.ko:
 /lib/modules/mmqos_wrapper.ko: /lib/modules/mmqos-common.ko /lib/modules/mtk-mm-monitor-controller.ko /lib/modules/mm-monitor-platform-mt6789.ko /lib/modules/mtk-mmdvfs.ko /lib/modules/mmprofile.ko /lib/modules/mtk-icc-core.ko /lib/modules/mtk_dramc.ko /lib/modules/mtk-mmdvfs-debug.ko /lib/modules/mtk-smi-dbg.ko /lib/modules/emi.ko /lib/modules/emi-mpu.ko /lib/modules/mtk-smi.ko /lib/modules/mrdump.ko /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
 /lib/modules/industrialio-triggered-buffer.ko: /lib/modules/kfifo_buf.ko
+/lib/modules/dynamic_readahead.ko:
 /lib/modules/mt6375-adc.ko: /lib/modules/industrialio-triggered-buffer.ko /lib/modules/kfifo_buf.ko
 /lib/modules/mt6789_dcm.ko: /lib/modules/mtk_dcm.ko
 /lib/modules/tcpc_sc660x.ko: /lib/modules/tcpc_class.ko /lib/modules/pd_dbg_info.ko
@@ -68,6 +70,7 @@
 /lib/modules/mtk-mbox.ko:
 /lib/modules/clk-mt6789-impen.ko: /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
 /lib/modules/leds-mtk-disp.ko: /lib/modules/rt4831a_drv.ko /lib/modules/mediatek_drm_v1.ko /lib/modules/drm_display_helper.ko /lib/modules/mtk-pmic-keys.ko /lib/modules/drm_dma_helper.ko /lib/modules/mtk-afe-external.ko /lib/modules/leds-mtk.ko /lib/modules/mtk-mml.ko /lib/modules/mtk_sync.ko /lib/modules/mtk_slbc.ko /lib/modules/system_heap.ko /lib/modules/mtk-cmdq-drv-ext.ko /lib/modules/irq-dbg.ko /lib/modules/tinysys-scmi.ko /lib/modules/mmqos-common.ko /lib/modules/mtk-mm-monitor-controller.ko /lib/modules/mm-monitor-platform-mt6789.ko /lib/modules/mtk-mmdvfs.ko /lib/modules/mmprofile.ko /lib/modules/mtk-icc-core.ko /lib/modules/mtk_panel_ext.ko /lib/modules/mtk_dramc.ko /lib/modules/mtk-mmdvfs-debug.ko /lib/modules/iommu_debug.ko /lib/modules/mtk-smi-dbg.ko /lib/modules/emi.ko /lib/modules/emi-mpu.ko /lib/modules/mtk-smi.ko /lib/modules/device-apc-common.ko /lib/modules/miev.ko /lib/modules/mtk_disp_notify.ko /lib/modules/mrdump.ko /lib/modules/clk-common.ko /lib/modules/aee_aed.ko
+/lib/modules/rss_monitor.ko:
 /lib/modules/iommu_debug.ko: /lib/modules/mrdump.ko /lib/modules/aee_aed.ko
 /lib/modules/mtk_wdt.ko:
 /lib/modules/pidmap.ko:
@@ -97,10 +100,8 @@
 /lib/modules/phy-mtk-ufs.ko:
 /lib/modules/et5904-regulator.ko:
 /lib/modules/panel-truly-td4330-cmd.ko: /lib/modules/rt4831a_drv.ko /lib/modules/leds-mtk.ko /lib/modules/mtk_panel_ext.ko
-/lib/modules/mi_schedule.ko:
 /lib/modules/panel-alpha-jdi-nt36672e-cphy-vdo.ko: /lib/modules/mtk_panel_ext.ko
 /lib/modules/regulator-vibrator.ko:
-/lib/modules/metis.ko: /lib/modules/mi_schedule.ko
 /lib/modules/mtk-icc-core.ko:
 /lib/modules/nvmem_mtk-devinfo.ko:
 /lib/modules/ffa_v11.ko:
@@ -135,6 +136,7 @@
 /lib/modules/8250_mtk.ko: /lib/modules/mtk-uart-apdma.ko /lib/modules/irq-dbg.ko
 /lib/modules/drm_dma_helper.ko:
 /lib/modules/rt4831a_drv.ko: /lib/modules/leds-mtk.ko
+/lib/modules/mi_unfairmem.ko:
 /lib/modules/hardware_info.ko:
 /lib/modules/mkp.ko: /lib/modules/mrdump.ko
 /lib/modules/mtk-mmc.ko: /lib/modules/rpmb-mtk.ko /lib/modules/mcDrvModule.ko /lib/modules/mtk-mmc-dbg.ko /lib/modules/cqhci.ko /lib/modules/ufs-mediatek-mod.ko /lib/modules/rpmb.ko /lib/modules/blocktag.ko /lib/modules/ufs-mediatek-dbg.ko /lib/modules/irq-dbg.ko /lib/modules/mtk-dvfsrc.ko /lib/modules/miev.ko /lib/modules/pinctrl-mtk-common-v2_debug.ko /lib/modules/pinctrl-mtk-v2.ko /lib/modules/mrdump.ko /lib/modules/aee_aed.ko
