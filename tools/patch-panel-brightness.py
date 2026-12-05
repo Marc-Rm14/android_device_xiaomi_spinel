@@ -8,15 +8,15 @@ import sys
 EXPECTED_SIZE = 361_512
 
 EXPECTED_ORIGINAL_SHA256 = (
-    "2050396b02144a7b8a1444dfbf97cba278139e2dfdf67caa6bebe40e9fa6bb99"
+    "875bdaae40b3ffe2411521fd1e1a3e17225fa3db4222fd0569ea400b8f88d7a7"
 )
 
 EXPECTED_PATCHED_SHA256 = (
-    "1129f0c05b1525094ba94da46cae2f90bcad80c27188ba83e340ade461256907"
+    "96a944470d2890dd118ebc1830f9f129caddda261ac516b52731f338ed4f868b"
 )
 
 # File offset of the instruction inside this exact panel module.
-FILE_OFFSET = 0x466D4
+FILE_OFFSET = 0x466DC
 
 # mov w19, #0x133 (307) -> nop
 ORIGINAL_INSTRUCTION = bytes.fromhex("73 26 80 52")
