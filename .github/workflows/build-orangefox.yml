@@ -1,0 +1,434 @@
+
+name: OrangeFox - Build (Spinel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      MANIFEST_BRANCH:
+        description: "OrangeFox Manifest Branch"
+        required: true
+        default: "14.1"
+        type: choice
+        options:
+          - "12.1"
+          - "14.1"
+
+      DEVICE_PATH:
+        description: "Specify your Device Path"
+        required: true
+        default: "device/xiaomi/spinel"
+        type: string
+
+      DEVICE_NAME:
+        description: "Specify your Device Codename"
+        required: true
+        default: "spinel"
+        type: string
+
+      DEVICE_BRANCH:
+        description: "Rama del device tree a compilar"
+        required: true
+        default: "main"
+        type: string
+
+      BUILD_TARGET:
+        description: "Specify your Build Target"
+        required: true
+        default: "vendorboot"
+        type: choice
+        options:
+          - boot
+          - recovery
+          - vendorboot
+
+      USE_CCACHE:
+        description: "Use ccache for compilation"
+        type: boolean
+        required: true
+        default: true
+
+      BUILD_JOBS:
+        description: "Parallel build jobs (-j)"
+        required: false
+        default: "4"
+        type: choice
+        options:
+          - "2"
+          - "3"
+          - "4"
+
+permissions:
+  contents: write
+
+env:
+  ORANGEFOX_BRANCH: ${{ inputs.MANIFEST_BRANCH }}
+  ORANGEFOX_TOP: ${{ github.workspace }}/OrangeFox/fox_${{ inputs.MANIFEST_BRANCH }}
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: "8G"
+  CCACHE_CACHE_VERSION: "v2"
+
+jobs:
+  build:
+    name: Build OrangeFox for ${{ inputs.DEVICE_NAME }} by ${{ github.actor }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Free disk space
+        uses: rokibhasansagar/slimhub_actions@main
+
+      - name: Checkout Device Tree
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ inputs.DEVICE_BRANCH }}
+          path: device_tree_src
+
+      - name: Install host packages & setup Java
+        shell: bash
+        run: |
+          set -eo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            aria2 bc bison build-essential ccache cpio curl device-tree-compiler flex g++-multilib \
+            gcc-multilib git gnupg gperf imagemagick jq \
+            lib32ncurses-dev lib32readline-dev lib32z1-dev libelf-dev \
+            liblz4-tool libncurses-dev libsdl1.2-dev libssl-dev libxml2 \
+            libxml2-utils lz4 openjdk-17-jdk-headless pngcrush \
+            python-is-python3 python3 ripgrep rsync schedtool squashfs-tools \
+            unzip xsltproc zip zlib1g-dev
+
+          sudo apt-get clean
+
+          java_home="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"
+          test -x "${java_home}/bin/java"
+
+          echo "JAVA_HOME=${java_home}" >> "$GITHUB_ENV"
+
+      - name: Setup build swap space
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Configurando swap de 16 GiB en /mnt..."
+
+          sudo swapoff -a || true
+          sudo rm -f /swapfile /mnt/swapfile
+
+          sudo fallocate -l 16G /mnt/swapfile || \
+            sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=16384
+
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+
+          sudo sysctl vm.swappiness=80
+          sudo sysctl vm.page-cluster=0
+
+          echo "Swap creado y activado."
+
+      - name: Check runner capacity
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "--- CPU ---"
+          nproc
+
+          echo "--- Memoria ---"
+          free -h
+
+          echo "--- Disco ---"
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Restore compiler cache
+        id: ccache_restore
+        if: inputs.USE_CCACHE
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: orangefox-${{ inputs.DEVICE_NAME }}-ccache-${{ env.CCACHE_CACHE_VERSION }}-${{ runner.os }}-${{ inputs.MANIFEST_BRANCH }}
+          restore-keys: |
+            orangefox-${{ inputs.DEVICE_NAME }}-ccache-${{ env.CCACHE_CACHE_VERSION }}-${{ runner.os }}-${{ inputs.MANIFEST_BRANCH }}-
+
+      - name: Configure compiler cache
+        if: inputs.USE_CCACHE
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          command -v ccache
+
+          install -d "$CCACHE_DIR"
+          install -d "$GITHUB_WORKSPACE/.tmp"
+
+          ccache -M "$CCACHE_MAXSIZE"
+          ccache -o compression=true
+          ccache -o hash_dir=false
+          ccache -o base_dir="$ORANGEFOX_TOP"
+          ccache -z
+          ccache -p
+
+      - name: Install repo tool
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          install -d "$HOME/bin"
+
+          curl --fail --location --retry 5 --retry-all-errors \
+            https://storage.googleapis.com/git-repo-downloads/repo \
+            --output "$HOME/bin/repo"
+
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Set-up Manifest & Sync Sources
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p "${GITHUB_WORKSPACE}/OrangeFox"
+          cd "${GITHUB_WORKSPACE}/OrangeFox"
+
+          git config --global user.name "${{ github.actor }}"
+          git config --global user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+
+          git config --global http.version HTTP/1.1
+          git config --global http.postBuffer 524288000
+          git config --global http.maxRequestBuffer 100M
+          git config --global fetch.parallel 4
+
+          if [ -d "sync/.git" ]; then
+            cd sync
+            git fetch --depth=1 origin
+            git reset --hard origin/HEAD
+          else
+            rm -rf sync
+            git clone --depth=1 \
+              https://gitlab.com/OrangeFox/sync.git \
+              sync
+          fi
+
+          cd sync
+          chmod +x ./orangefox_sync.sh
+
+          MAX_ATTEMPTS=4
+          SYNC_SUCCESS=false
+
+          for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
+            echo "Sincronización: intento $attempt/$MAX_ATTEMPTS"
+
+            if ./orangefox_sync.sh \
+              --branch "${{ inputs.MANIFEST_BRANCH }}" \
+              --path "${ORANGEFOX_TOP}"; then
+
+              SYNC_SUCCESS=true
+              break
+            fi
+
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "La sincronización falló. Reintentando en 10 segundos..."
+              sleep 10
+            fi
+          done
+
+          if [ "$SYNC_SUCCESS" != true ]; then
+            echo "Error: no se pudo sincronizar OrangeFox después de $MAX_ATTEMPTS intentos."
+            exit 1
+          fi
+
+      - name: Apply OrangeFox setup patches
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sync_dir="${GITHUB_WORKSPACE}/OrangeFox/sync"
+          vold_patch="$sync_dir/patches/patch-vold-fox_14.1.diff"
+
+          if [ -f "$vold_patch" ] && [ -d "$ORANGEFOX_TOP/system/vold" ]; then
+            if git -C "$ORANGEFOX_TOP/system/vold" apply --reverse --check "$vold_patch" 2>/dev/null; then
+              echo "El parche de system/vold ya está aplicado."
+            else
+              git -C "$ORANGEFOX_TOP/system/vold" apply "$vold_patch" || true
+            fi
+          fi
+
+      - name: Place Device Tree into Source
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          DEVICE_TREE="${ORANGEFOX_TOP}/${{ inputs.DEVICE_PATH }}"
+
+          mkdir -p "$(dirname "$DEVICE_TREE")"
+          rm -rf "$DEVICE_TREE"
+
+          mv "${GITHUB_WORKSPACE}/device_tree_src" "$DEVICE_TREE"
+
+          if [ ! -d "$DEVICE_TREE" ]; then
+            echo "Error: el device tree no se colocó correctamente en $DEVICE_TREE"
+            exit 1
+          fi
+
+          if ! grep -Rqs "PRODUCT_DEVICE := ${{ inputs.DEVICE_NAME }}" "$DEVICE_TREE"; then
+            echo "ADVERTENCIA: No se encontró PRODUCT_DEVICE := ${{ inputs.DEVICE_NAME }} en el device tree."
+          fi
+
+      - name: Capture Device Tree Commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEVICE_TREE="${ORANGEFOX_TOP}/${{ inputs.DEVICE_PATH }}"
+          DEVICE_FULL_SHA=$(git -C "$DEVICE_TREE" rev-parse HEAD)
+          DEVICE_SHORT_SHA=$(git -C "$DEVICE_TREE" rev-parse --short HEAD)
+
+          echo "DEVICE_FULL_SHA=${DEVICE_FULL_SHA}" >> "$GITHUB_ENV"
+          echo "DEVICE_SHORT_SHA=${DEVICE_SHORT_SHA}" >> "$GITHUB_ENV"
+
+      - name: Building OrangeFox
+        shell: bash
+        run: |
+          set -eo pipefail
+          cd "${ORANGEFOX_TOP}"
+
+          if [ "${{ inputs.USE_CCACHE }}" = "true" ]; then
+            export USE_CCACHE=1
+            export CCACHE_EXEC=/usr/bin/ccache
+          fi
+
+          export TOP="${ORANGEFOX_TOP}"
+          export TMPDIR="${GITHUB_WORKSPACE}/.tmp"
+          mkdir -p "$TMPDIR"
+
+          export FOX_BUILD_DEVICE="${{ inputs.DEVICE_NAME }}"
+          export LC_ALL=C
+          export _JAVA_OPTIONS="-Xmx4g"
+          export GOMEMLIMIT="11GiB"
+
+          MONITOR_LOG="${GITHUB_WORKSPACE}/build-monitor.log"
+
+          (
+            while true; do
+              {
+                echo
+                echo "===== $(date -u '+%Y-%m-%d %H:%M:%S UTC') ====="
+
+                echo "--- Memoria y swap ---"
+                free -h
+
+                echo "--- Procesos con mayor uso de RAM ---"
+                ps -eo pid,ppid,etime,%cpu,%mem,rss,stat,wchan:24,cmd \
+                  --sort=-rss | sed -n '1,15p'
+
+                echo "--- Presión de recursos ---"
+                for resource in cpu memory io; do
+                  echo "[$resource]"
+                  cat "/proc/pressure/$resource"
+                done
+
+                echo "--- Disco ---"
+                df -h "$GITHUB_WORKSPACE" /mnt
+
+              } 2>&1 | tee -a "$MONITOR_LOG"
+
+              sleep 60
+            done
+          ) &
+
+
+          MONITOR_PID=$!
+          trap 'kill "$MONITOR_PID" 2>/dev/null || true' EXIT
+
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+
+          if [ "${{ inputs.MANIFEST_BRANCH }}" = "14.1" ]; then
+            lunch twrp_${{ inputs.DEVICE_NAME }}-ap2a-eng
+          else
+            lunch twrp_${{ inputs.DEVICE_NAME }}-eng
+          fi
+
+          mka -j"${{ inputs.BUILD_JOBS }}" adbd ${{ inputs.BUILD_TARGET }}image 2>&1 | tee "${GITHUB_WORKSPACE}/build.log"
+
+          if [ "${{ inputs.USE_CCACHE }}" = "true" ] && command -v ccache >/dev/null 2>&1; then
+            echo "=== Estadísticas ccache ==="
+            ccache -s || true
+          fi
+
+      - name: Build system-compatible vendor_boot
+        if: inputs.BUILD_TARGET == 'vendorboot'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "${ORANGEFOX_TOP}"
+
+          chmod +x \
+            ${{ inputs.DEVICE_PATH }}/tools/prepare-platform-ramdisk.sh \
+            ${{ inputs.DEVICE_PATH }}/tools/build-system-compatible-vendor-boot.sh
+
+          ${{ inputs.DEVICE_PATH }}/tools/prepare-platform-ramdisk.sh
+          ${{ inputs.DEVICE_PATH }}/tools/build-system-compatible-vendor-boot.sh
+
+      - name: Save compiler cache
+        if: ${{ success() && inputs.USE_CCACHE }}
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: orangefox-${{ inputs.DEVICE_NAME }}-ccache-${{ env.CCACHE_CACHE_VERSION }}-${{ runner.os }}-${{ inputs.MANIFEST_BRANCH }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Collect release artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${GITHUB_WORKSPACE}/release_out"
+
+          shopt -s nullglob
+          out_dir="${ORANGEFOX_TOP}/out/target/product/${{ inputs.DEVICE_NAME }}"
+          files=("$out_dir"/OrangeFox*.img "$out_dir"/OrangeFox*.zip "$out_dir"/*system-compatible*.img)
+
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "Error: no se encontraron artefactos de salida en $out_dir"
+            exit 1
+          fi
+
+          cp -v "${files[@]}" "${GITHUB_WORKSPACE}/release_out/"
+
+      - name: Set Release Properties
+        shell: bash
+        run: |
+          set -eo pipefail
+          BUILD_DATE=$(TZ=America/Managua date +%Y%m%d)
+          echo "BUILD_DATE=${BUILD_DATE}" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=${BUILD_DATE}-${{ inputs.DEVICE_NAME }}-${DEVICE_SHORT_SHA}-r${{ github.run_number }}" >> "$GITHUB_ENV"
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            ${{ github.workspace }}/release_out/*
+          fail_on_unmatched_files: true
+          name: OrangeFox Recovery for ${{ inputs.DEVICE_NAME }} // ${{ env.BUILD_DATE }} (${{ env.DEVICE_SHORT_SHA }})
+          tag_name: ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ env.DEVICE_FULL_SHA }}
+          body: |
+            ## OrangeFox Recovery Build - Unofficial
+            - **Build:** fox_${{ inputs.MANIFEST_BRANCH }}
+            - **Device:** [Device Tree (${{ inputs.DEVICE_BRANCH }})](${{ github.server_url }}/${{ github.repository }}/tree/${{ inputs.DEVICE_BRANCH }})
+            - **Commit:** Most recent [commit](${{ github.server_url }}/${{ github.repository }}/commit/${{ env.DEVICE_FULL_SHA }}) during building.
+
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: OrangeFox-${{ inputs.DEVICE_NAME }}-logs-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            ${{ github.workspace }}/build.log
+            ${{ github.workspace }}/build-monitor.log
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 6
