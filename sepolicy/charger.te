@@ -1,0 +1,8 @@
+# En recovery (A16), se observa `avc: denied { execmem }` (`permissive=0`) en el
+# dominio `charger` seguido de `signal 11` en el servicio `charger`, lo que tras
+# 4 fallos provoca `InitFatalReboot` (`reboot reason: bootloader`) ~20 s tras iniciar.
+# Se marca `charger` como permisivo en `recovery_only` para evitar el bloqueo SELinux
+# de `execmem` durante las pruebas.
+recovery_only(`
+  permissive charger;
+')
