@@ -92,8 +92,7 @@ BOARD_MAIN_PARTITION_LIST := \
     system_dlkm \
     system_ext \
     vendor \
-    vendor_dlkm \
-    mi_ext
+    vendor_dlkm
 
 # Metadata
 BOARD_METADATAIMAGE_PARTITION_SIZE := 33554432
@@ -141,7 +140,7 @@ TARGET_USES_MKE2FS := true
 # ======================
 # Recovery UI
 # ======================
-TARGET_RECOVERY_PIXEL_FORMAT := "RGBX_8888"
+TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
 TARGET_SCREEN_HEIGHT := 2392
 TARGET_SCREEN_WIDTH := 1080
