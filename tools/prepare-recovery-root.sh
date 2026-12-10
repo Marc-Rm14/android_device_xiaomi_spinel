@@ -57,12 +57,31 @@ rm -f \
     "$ramdisk/system/lib64/libsnapshot.so"
 
 # 4. Remover secciones de depuración .gnu_debugdata de todos los ELF
-objcopy_bin="prebuilts/clang/host/linux-x86/clang-r510928/bin/llvm-objcopy"
-readelf_bin="prebuilts/clang/host/linux-x86/clang-r510928/bin/llvm-readelf"
-if [ ! -x "$objcopy_bin" ] || [ ! -x "$readelf_bin" ]; then
+clang_prebuilt="prebuilts/clang/host/linux-x86"
+
+objcopy_bin="$(find "$clang_prebuilt" -maxdepth 3 \
+    \( -path '*/bin/llvm-objcopy' -o -path '*/llvm-binutils-stable/llvm-objcopy' \) \
+    \( -type f -o -type l \) -print 2>/dev/null | sort -V | tail -n 1)"
+
+readelf_bin="$(find "$clang_prebuilt" -maxdepth 3 \
+    \( -path '*/bin/llvm-readelf' -o -path '*/llvm-binutils-stable/llvm-readelf' \) \
+    \( -type f -o -type l \) -print 2>/dev/null | sort -V | tail -n 1)"
+
+[ -z "$objcopy_bin" ] && objcopy_bin="$(command -v llvm-objcopy || true)"
+[ -z "$readelf_bin" ] && readelf_bin="$(command -v llvm-readelf || true)"
+
+if [ -z "$objcopy_bin" ] || [ -z "$readelf_bin" ] || \
+   [ ! -x "$objcopy_bin" ] || [ ! -x "$readelf_bin" ]; then
     echo "missing LLVM ELF tools" >&2
+    echo "llvm-objcopy: ${objcopy_bin:-MISSING}" >&2
+    echo "llvm-readelf: ${readelf_bin:-MISSING}" >&2
     exit 1
 fi
+
+echo "-- Using LLVM ELF tools:"
+echo "   llvm-objcopy: $objcopy_bin"
+echo "   llvm-readelf: $readelf_bin"
+
 while IFS= read -r -d '' binary; do
     if file "$binary" | grep -q ELF && \
             "$readelf_bin" -SW "$binary" 2>/dev/null | grep -q '\.gnu_debugdata'; then
