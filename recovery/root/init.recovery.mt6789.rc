@@ -33,7 +33,6 @@ on early-boot
 
 on boot
     start boot-hal-1-2
-    start health-hal-2-1
 
     setprop sys.usb.config adb
 
