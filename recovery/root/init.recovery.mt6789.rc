@@ -40,10 +40,7 @@ on boot
 # 2. TRIGGERS DE PROPIEDADES (Eventos)
 on property:crypto.ready=1
     start vendor.keymint-mitee
-
-on property:hwservicemanager.ready=true
     start vendor.gatekeeper_mitee
-    start vendor.keymint-mitee
 
 on property:ro.crypto.state=unsupported
     stop vendor.keymint-mitee
