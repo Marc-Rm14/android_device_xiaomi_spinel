@@ -12,7 +12,12 @@ $(call inherit-product, $(DEVICE_PATH)/fox_spinel.mk)
 $(call inherit-product, vendor/twrp/config/common.mk)
 
 
-PRODUCT_TARGET_VNDK_VERSION := 34
+# Recovery-only builds for spinel do not ship a usable prebuilt kernel image,
+# so the default OTA kernel VINTF check cannot extract release/config metadata.
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+
+PRODUCT_TARGET_VNDK_VERSION := 36
 PRODUCT_SHIPPING_API_LEVEL := 34
 
 

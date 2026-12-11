@@ -4,4 +4,5 @@ PRODUCT_MAKEFILES := \
 COMMON_LUNCH_CHOICES := \
     twrp_spinel-eng \
     twrp_spinel-userdebug \
-    twrp_spinel-user
+    twrp_spinel-user \
+    twrp_spinel-bp2a-eng
