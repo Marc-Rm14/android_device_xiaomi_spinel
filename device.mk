@@ -77,7 +77,8 @@ PRODUCT_PACKAGES += \
     fastbootd \
     libspinel_libcxx_compat \
     snapuserd \
-    snapuserd_ramdisk
+    snapuserd_ramdisk \
+    android.hardware.vibrator-V2-ndk
 
 PRODUCT_PACKAGES_DEBUG += \
     logcat
@@ -87,7 +88,8 @@ TARGET_RECOVERY_DEVICE_MODULES += \
 
 TW_RECOVERY_ADDITIONAL_RELINK_LIBRARY_FILES += \
     $(TARGET_OUT_SHARED_LIBRARIES)/libion.so \
-    $(TARGET_OUT_SHARED_LIBRARIES)/libspinel_libcxx_compat.so
+    $(TARGET_OUT_SHARED_LIBRARIES)/libspinel_libcxx_compat.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.vibrator-V2-ndk.so
 
 
 PRODUCT_PACKAGES -= \

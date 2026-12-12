@@ -1,5 +1,6 @@
 import /init.recovery.bootctl.rc
 import /init.metee.rc
+import /init.vibrator.rc
 
 # 1. TRIGGERS ESTÁNDAR
 on init
