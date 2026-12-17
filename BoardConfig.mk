@@ -15,7 +15,6 @@ TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
 TARGET_CPU_VARIANT := generic
 TARGET_CPU_VARIANT_RUNTIME := cortex-a55
-TARGET_CPU_SMP := true
 
 TARGET_2ND_ARCH := arm
 TARGET_2ND_ARCH_VARIANT := armv8-2a
@@ -28,11 +27,6 @@ TARGET_SUPPORTS_64_BIT_APPS := true
 TARGET_BOARD_PLATFORM := mt6789
 TARGET_BOOTLOADER_BOARD_NAME := spinel
 TARGET_NO_BOOTLOADER := true
-TARGET_USES_UEFI := true
-
-BOARD_HAS_MTK_HARDWARE := true
-BOARD_USES_MTK_HARDWARE := true
-MTK_HARDWARE := true
 
 TW_LOAD_VENDOR_BOOT_MODULES := true
 TW_LOAD_VENDOR_MODULES := "xiaomi_touch.ko gt9916k.ko"
@@ -111,28 +105,8 @@ $(foreach p, $(BOARD_PARTITION_LIST), $(eval TARGET_COPY_OUT_$(p) := $(call to-l
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
 BOARD_USES_VENDOR_DLKMIMAGE := true
 
-# Cache (rescue)
-BOARD_CACHEIMAGE_PARTITION_SIZE := 134217728
-BOARD_CACHEIMAGE_FILE_SYSTEM_TYPE := ext4
-
 # Userdata
 BOARD_USERDATAIMAGE_PARTITION_SIZE := 113925652480
-
-AB_OTA_UPDATER := true
-AB_OTA_PARTITIONS += \
-    boot \
-    vendor_boot \
-    system \
-    system_ext \
-    vendor \
-    product \
-    vbmeta \
-    vbmeta_system \
-    vbmeta_vendor \
-    odm_dlkm \
-    system_dlkm \
-    vendor_dlkm \
-    mi_ext
 
 # ======================
 # Filesystem
@@ -192,7 +166,6 @@ TARGET_PREBUILT_DTB := $(DEVICE_PATH)/prebuilt/dtb.img
 BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
 BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
 BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_VNDK_VERSION := current
 TARGET_NO_KERNEL := true
 BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 TARGET_NO_RECOVERY := true
