@@ -127,27 +127,18 @@ fi
 
 mv -f "${UNSIGNED_IMAGE}" "${OUTPUT_IMAGE}"
 
-cp -f \
-    "${OUTPUT_IMAGE}" \
-    "${PRODUCT_OUT}/vendor_boot.img"
-
-cp -f \
-    "${OUTPUT_IMAGE}" \
-    "${PRODUCT_OUT}/OrangeFox-R12.0-Unofficial-spinel.img"
-
 echo
 echo "========================================"
-echo " vendor_boot generated"
+echo " System-compatible vendor_boot generated"
 echo "========================================"
 
-stat -c '%n: %s bytes' \
-    "${PRODUCT_OUT}/vendor_boot.img"
+stat -c '%n: %s bytes' "${OUTPUT_IMAGE}"
 
-if [ "$(stat -c '%s' "${PRODUCT_OUT}/vendor_boot.img")" -ne "${VENDOR_BOOT_SIZE}" ]; then
-    echo "ERROR: vendor_boot is not exactly 64 MiB"
+if [ "$(stat -c '%s' "${OUTPUT_IMAGE}")" -ne "${VENDOR_BOOT_SIZE}" ]; then
+    echo "ERROR: system-compatible vendor_boot is not exactly 64 MiB"
     exit 1
 fi
 
 echo
 echo "SHA256:"
-sha256sum "${PRODUCT_OUT}/vendor_boot.img"
+sha256sum "${OUTPUT_IMAGE}"
