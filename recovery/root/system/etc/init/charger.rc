@@ -1,0 +1,3 @@
+service charger /system/bin/charger
+    override
+    disabled
