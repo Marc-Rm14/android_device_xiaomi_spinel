@@ -38,7 +38,6 @@ AB_OTA_PARTITIONS += \
 	tee \
 	countrycode \
 	logo \
-	rescue \
 	mi_ext \
     odm_dlkm \
     product \
