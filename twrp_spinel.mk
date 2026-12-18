@@ -12,8 +12,8 @@ $(call inherit-product, $(DEVICE_PATH)/fox_spinel.mk)
 $(call inherit-product, vendor/twrp/config/common.mk)
 
 
-PRODUCT_TARGET_VNDK_VERSION := 34
-PRODUCT_SHIPPING_API_LEVEL := 34
+PRODUCT_TARGET_VNDK_VERSION := 36
+PRODUCT_SHIPPING_API_LEVEL := 35
 
 
 PRODUCT_DEVICE := spinel
