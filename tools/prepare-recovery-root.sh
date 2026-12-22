@@ -46,16 +46,6 @@ if [ -d "$ramdisk/twres/fonts" ]; then
         -delete
 fi
 
-# 3. Eliminar servicios de diagnóstico/lpdump innecesarios
-rm -f \
-    "$ramdisk/system/bin/lpdump" \
-    "$ramdisk/system/bin/lpdumpd" \
-    "$ramdisk/system/etc/init/lpdumpd.rc" \
-    "$ramdisk/system/lib64/liblpdump.so" \
-    "$ramdisk/system/lib64/liblpdump_interface-cpp.so" \
-    "$ramdisk/system/lib64/libprotobuf-cpp-full.so" \
-    "$ramdisk/system/lib64/libsnapshot.so"
-
 # 4. Remover secciones de depuración .gnu_debugdata de todos los ELF
 clang_prebuilt="prebuilts/clang/host/linux-x86"
 

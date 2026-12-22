@@ -176,7 +176,6 @@ TARGET_NO_RECOVERY := true
 # Flags críticos para MT6789 + vendor_boot
 # ======================
 BOARD_RAMDISK_USE_LZ4 := true
-BOARD_HAS_LARGE_FILESYSTEM := true
 
 BUILD_BROKEN_DUP_RULES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true

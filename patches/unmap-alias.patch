@@ -1,0 +1,31 @@
+diff --git a/bootable/recovery/partitionmanager.cpp b/bootable/recovery/partitionmanager.cpp
+index b6d2a86..37ad0a7 100755
+--- a/bootable/recovery/partitionmanager.cpp
++++ b/bootable/recovery/partitionmanager.cpp
+@@ -4877,13 +4877,19 @@ bool TWPartitionManager::Unmap_Super_Devices() {
+ 		while ((de = readdir(d)) != NULL) {
+ 			if (de->d_type == DT_LNK) {
+ 				std::string partition = de->d_name;
+-				if (strcmp(partition.c_str(),"userdata") != 0){
+-					LOGINFO("removing dynamic partition: %s\n", partition.c_str());
+-					destroyed = DestroyLogicalPartition(partition);
+-					if (!destroyed) {
+-						closedir(d);
+-						return false;
+-					}
++				if (partition == "userdata") continue;
++				if (partition.size() >= 4 && partition.compare(partition.size() - 4, 4, "-cow") == 0) continue;
++				bool has_slot = (partition.size() >= 2) &&
++					(partition.compare(partition.size() - 2, 2, "_a") == 0 ||
++					 partition.compare(partition.size() - 2, 2, "_b") == 0);
++				if (!has_slot) {
++					LOGINFO("skipping alias/non-slotted mapper entry: %s\n", partition.c_str());
++					continue;
++				}
++				LOGINFO("removing dynamic partition: %s\n", partition.c_str());
++				destroyed = DestroyLogicalPartition(partition);
++				if (!destroyed) {
++					LOGINFO("Failed to destroy logical partition '%s', continuing...\n", partition.c_str());
+ 				}
+ 			}
+ 		}
