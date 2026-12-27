@@ -30,7 +30,7 @@ TARGET_BOOTLOADER_BOARD_NAME := spinel
 TARGET_NO_BOOTLOADER := true
 
 TW_LOAD_VENDOR_BOOT_MODULES := true
-TW_LOAD_VENDOR_MODULES := "xiaomi_touch.ko gt9916k.ko"
+TW_LOAD_VENDOR_MODULES := "xiaomi_touch.ko gt9916k.ko ft3683g.ko"
 TW_LOAD_VENDOR_MODULES_EXCLUDE_GKI := true
 
 # ======================
